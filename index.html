@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 앞으로 구구단</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c1:#FF6B6B; --c2:#FF9F43; --c3:#FECA57; --c4:#48DBFB;
+    --c5:#FF9FF3; --c6:#54A0FF; --c7:#5F27CD; --c8:#1DD1A1;
+    --bg:#FFF8F0; --card:#FFFFFF;
+    --shadow: 0 4px 20px rgba(0,0,0,0.10);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Nunito',sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,107,107,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(84,160,255,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(254,202,87,0.08) 0%, transparent 60%);
+    min-height:100vh;
+    padding:12px;
+    overflow-x:hidden;
+  }
+
+  /* FLOATING DECORATIONS */
+  .deco { position:fixed; pointer-events:none; z-index:0; font-size:22px; animation:floatUp 6s ease-in-out infinite; opacity:0.18; }
+  .deco:nth-child(1){left:3%;top:15%;animation-delay:0s;}
+  .deco:nth-child(2){left:92%;top:10%;animation-delay:1s;}
+  .deco:nth-child(3){left:8%;top:75%;animation-delay:2s;}
+  .deco:nth-child(4){left:88%;top:60%;animation-delay:3s;}
+  .deco:nth-child(5){left:50%;top:5%;animation-delay:1.5s;}
+  @keyframes floatUp {
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-18px) rotate(10deg);}
+  }
+
+  /* TITLE */
+  .title-area { text-align:center; margin-bottom:10px; position:relative; z-index:1; }
+  .title {
+    font-family:'Fredoka One',cursive;
+    font-size:2.2rem;
+    background: linear-gradient(135deg,#FF6B6B,#FF9F43,#FECA57,#48DBFB,#FF9FF3,#54A0FF);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.12));
+    line-height:1.1;
+  }
+  .subtitle { font-size:0.8rem; color:#aaa; letter-spacing:0.05em; margin-top:2px; }
+
+  /* MAIN LAYOUT */
+  .main-wrap { max-width:1000px; margin:0 auto; position:relative; z-index:1; }
+
+  /* STOPWATCH */
+  .stopwatch-card {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    border-radius:24px;
+    padding:16px 20px 14px;
+    text-align:center;
+    box-shadow: 0 8px 30px rgba(102,126,234,0.45), 0 2px 0px #fff inset;
+    margin-bottom:10px;
+    cursor:pointer;
+    user-select:none;
+    transition:transform 0.1s,box-shadow 0.1s;
+    position:relative;
+    overflow:hidden;
+  }
+  .stopwatch-card::before {
+    content:'';
+    position:absolute; inset:0;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2) 0%, transparent 60%);
+    pointer-events:none;
+  }
+  .stopwatch-card:active { transform:scale(0.98); }
+  .stopwatch-card.running { background:linear-gradient(135deg,#f7971e,#ffd200); }
+  .stopwatch-card.finished { background:linear-gradient(135deg,#11998e,#38ef7d); }
+
+  .sw-label { font-size:0.65rem; color:rgba(255,255,255,0.75); letter-spacing:0.25em; text-transform:uppercase; margin-bottom:4px; }
+  .sw-time {
+    font-family:'Fredoka One',cursive;
+    font-size:3.2rem;
+    color:#fff;
+    line-height:1;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    letter-spacing:0.03em;
+  }
+  .sw-hint {
+    font-size:0.72rem;
+    color:rgba(255,255,255,0.8);
+    margin-top:5px;
+    letter-spacing:0.1em;
+  }
+  .sw-badge {
+    display:inline-block;
+    background:rgba(255,255,255,0.22);
+    border-radius:20px;
+    padding:2px 12px;
+    font-size:0.65rem;
+    color:#fff;
+    font-weight:700;
+    letter-spacing:0.05em;
+    margin-top:4px;
+  }
+
+  /* NEW RECORD FLASH */
+  @keyframes newRecord {
+    0%{transform:scale(1);}
+    30%{transform:scale(1.04);}
+    60%{transform:scale(0.98);}
+    100%{transform:scale(1);}
+  }
+  .new-record-flash { animation:newRecord 0.5s ease; }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position:fixed; width:10px; height:10px; border-radius:2px;
+    animation: confettiFall 1.8s ease-in forwards;
+    pointer-events:none; z-index:999;
+  }
+  @keyframes confettiFall {
+    0%{transform:translateY(-20px) rotate(0deg); opacity:1;}
+    100%{transform:translateY(100vh) rotate(720deg); opacity:0;}
+  }
+
+  /* TABLES GRID */
+  .tables-grid {
+    display:grid;
+    grid-template-columns: repeat(4,1fr);
+    gap:8px;
+    margin-bottom:10px;
+  }
+  @media(max-width:700px){ .tables-grid{grid-template-columns:repeat(2,1fr);} }
+
+  .table-card {
+    border-radius:18px;
+    padding:10px 8px 8px;
+    box-shadow: var(--shadow);
+    background:#fff;
+    border: 3px solid transparent;
+    transition: transform 0.2s;
+  }
+  .table-card:hover { transform:translateY(-3px); }
+
+  .tc0{border-color:#FF6B6B; background:linear-gradient(160deg,#fff5f5,#fff);}
+  .tc1{border-color:#FF9F43; background:linear-gradient(160deg,#fff8f0,#fff);}
+  .tc2{border-color:#FECA57; background:linear-gradient(160deg,#fffceb,#fff);}
+  .tc3{border-color:#48DBFB; background:linear-gradient(160deg,#f0fdff,#fff);}
+  .tc4{border-color:#FF9FF3; background:linear-gradient(160deg,#fff5fe,#fff);}
+  .tc5{border-color:#54A0FF; background:linear-gradient(160deg,#f0f6ff,#fff);}
+  .tc6{border-color:#A29BFE; background:linear-gradient(160deg,#f5f3ff,#fff);}
+  .tc7{border-color:#1DD1A1; background:linear-gradient(160deg,#f0fff8,#fff);}
+
+  .tc-header {
+    font-family:'Fredoka One',cursive;
+    font-size:1.1rem;
+    text-align:center;
+    margin-bottom:6px;
+    padding-bottom:5px;
+    border-bottom:2px dashed;
+  }
+  .tc0 .tc-header{color:#FF6B6B;border-color:#FFBABA;}
+  .tc1 .tc-header{color:#FF9F43;border-color:#FFDAA8;}
+  .tc2 .tc-header{color:#e0a800;border-color:#FFE9A0;}
+  .tc3 .tc-header{color:#00a8cc;border-color:#A0ECFF;}
+  .tc4 .tc-header{color:#d63af9;border-color:#F5ABFF;}
+  .tc5 .tc-header{color:#2980b9;border-color:#A8CCFF;}
+  .tc6 .tc-header{color:#6c5ce7;border-color:#C8C0FF;}
+  .tc7 .tc-header{color:#00b894;border-color:#90F0D4;}
+
+  .tc-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:2px 4px;
+    border-radius:6px;
+    font-size:0.78rem;
+    font-weight:700;
+    line-height:1.6;
+  }
+  .tc-row:nth-child(odd){ background:rgba(0,0,0,0.025); }
+  .tc-num { color:#666; }
+  .tc-eq { color:#ccc; margin:0 2px; }
+  .tc-blank {
+    display:inline-block;
+    width:24px;
+    border-bottom:2.5px solid #ddd;
+    text-align:center;
+    color:transparent;
+    font-size:0.78rem;
+  }
+
+  /* RECORDS */
+  .records-card {
+    background:#fff;
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    padding:14px 16px;
+    border:3px solid #FFE4B5;
+  }
+  .records-title {
+    font-family:'Fredoka One',cursive;
+    font-size:1.2rem;
+    color:#FF9F43;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:10px;
+    border-bottom:2px dashed #FFE4B5;
+    padding-bottom:8px;
+  }
+  .rec-today-best {
+    background: linear-gradient(135deg,#FFEAA7,#FFF3C4);
+    border-radius:14px;
+    padding:10px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+    border:2px solid #FECA57;
+  }
+  .rec-best-icon { font-size:1.6rem; }
+  .rec-best-label { font-size:0.72rem; color:#a08800; font-weight:700; letter-spacing:0.05em; }
+  .rec-best-time {
+    font-family:'Fredoka One',cursive;
+    font-size:1.5rem;
+    color:#c77800;
+    line-height:1;
+  }
+  .rec-today-count { font-size:0.72rem; color:#999; margin-left:auto; font-weight:600; }
+
+  .rec-alltime {
+    background:linear-gradient(135deg,#DDA0F0,#C8AAFF);
+    border-radius:14px;
+    padding:10px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+    border:2px solid #B39DDB;
+  }
+  .rec-alltime .rec-best-label { color:#5a0090; }
+  .rec-alltime .rec-best-time { color:#4a0080; }
+
+  .rec-list-title {
+    font-size:0.75rem;
+    color:#bbb;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .rec-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.78rem;
+  }
+  .rec-table th {
+    color:#bbb;
+    font-weight:700;
+    padding:3px 6px;
+    text-align:left;
+    border-bottom:1px solid #f0f0f0;
+    font-size:0.7rem;
+    letter-spacing:0.05em;
+  }
+  .rec-table td {
+    padding:4px 6px;
+    color:#555;
+    border-bottom:1px solid #f8f8f8;
+    font-weight:600;
+  }
+  .rec-table tr:last-child td { border-bottom:none; }
+  .rec-best-row td { color:#c77800 !important; font-weight:800 !important; }
+  .rec-best-row td:first-child::before { content:"🏆 "; }
+  .medal-gold { color:#FFD700; }
+  .medal-silver { color:#C0C0C0; }
+  .medal-bronze { color:#CD7F32; }
+
+  .no-records {
+    text-align:center;
+    padding:20px;
+    color:#ddd;
+    font-size:0.9rem;
+  }
+
+  /* BOTTOM KEYBOARD HINT */
+  .kb-hint {
+    text-align:center;
+    font-size:0.7rem;
+    color:#ccc;
+    margin-top:8px;
+    letter-spacing:0.1em;
+  }
+  kbd {
+    background:#eee;
+    border:1px solid #ccc;
+    border-radius:5px;
+    padding:1px 7px;
+    font-family:monospace;
+    font-size:0.75rem;
+    color:#777;
+    box-shadow:0 2px 0 #bbb;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating decorations -->
+<div class="deco">⭐</div>
+<div class="deco">🌈</div>
+<div class="deco">✨</div>
+<div class="deco">🎉</div>
+<div class="deco">🍭</div>
+
+<div class="main-wrap">
+  <!-- TITLE -->
+  <div class="title-area">
+    <div class="title">🌈 앞으로 구구단 🌈</div>
+    <div class="subtitle">스페이스바를 눌러 시작해요!</div>
+  </div>
+
+  <!-- STOPWATCH -->
+  <div class="stopwatch-card" id="swCard" onclick="toggleTimer()">
+    <div class="sw-label">⏱ 타이머</div>
+    <div class="sw-time" id="swTime">0.0초</div>
+    <div class="sw-hint" id="swHint">스페이스바 또는 클릭해서 시작!</div>
+    <div class="sw-badge" id="swBadge">준비 중 ⚡</div>
+  </div>
+
+  <!-- TABLES GRID -->
+  <div class="tables-grid" id="tablesGrid"></div>
+
+  <!-- RECORDS -->
+  <div class="records-card">
+    <div class="records-title">🏆 나의 기록 모음</div>
+    <div id="recordsContent"><div class="no-records">아직 기록이 없어요! 첫 도전을 해보세요 🎯</div></div>
+  </div>
+
+  <div class="kb-hint"><kbd>Space</kbd> 시작 / 정지 &nbsp;|&nbsp; 정지 후 다시 <kbd>Space</kbd> 초기화</div>
+</div>
+
+<script>
+// === STATE ===
+let running = false;
+let finished = false;
+let elapsed = 0;
+let startTime = null;
+let raf = null;
+const COLORS = ['tc0','tc1','tc2','tc3','tc4','tc5','tc6','tc7'];
+const HEADERS = ['🍎 2단','🍊 3단','⭐ 4단','🐬 5단','🌸 6단','🔵 7단','💜 8단','🍀 9단'];
+
+// === BUILD TABLES ===
+function buildTables() {
+  const grid = document.getElementById('tablesGrid');
+  for (let n = 2; n <= 9; n++) {
+    const card = document.createElement('div');
+    card.className = `table-card ${COLORS[n-2]}`;
+    let rows = `<div class="tc-header">${HEADERS[n-2]}</div>`;
+    for (let m = 1; m <= 9; m++) {
+      rows += `<div class="tc-row">
+        <span class="tc-num">${n}</span>
+        <span class="tc-eq">×</span>
+        <span class="tc-num">${m}</span>
+        <span class="tc-eq">=</span>
+        <span class="tc-blank">${n*m}</span>
+      </div>`;
+    }
+    card.innerHTML = rows;
+    grid.appendChild(card);
+  }
+}
+
+// === TIMER ===
+function formatTime(ms) {
+  const s = ms / 1000;
+  const min = Math.floor(s / 60);
+  const sec = (s % 60).toFixed(1);
+  if (min > 0) return `${min}분 ${sec.padStart(4,'0')}초`;
+  return `${parseFloat(sec).toFixed(1)}초`;
+}
+
+function tick() {
+  elapsed = Date.now() - startTime;
+  document.getElementById('swTime').textContent = formatTime(elapsed);
+  raf = requestAnimationFrame(tick);
+}
+
+function toggleTimer() {
+  const card = document.getElementById('swCard');
+  const hint = document.getElementById('swHint');
+  const badge = document.getElementById('swBadge');
+
+  if (!running && !finished) {
+    // START
+    startTime = Date.now() - elapsed;
+    running = true;
+    raf = requestAnimationFrame(tick);
+    card.className = 'stopwatch-card running';
+    hint.textContent = '열심히 외우고 있나요? 🔥';
+    badge.textContent = '암송 중... 💪';
+  } else if (running) {
+    // STOP
+    cancelAnimationFrame(raf);
+    running = false;
+    finished = true;
+    card.className = 'stopwatch-card finished';
+    hint.textContent = '완료! 대단해요! 🎉';
+    badge.textContent = '기록 저장됨 ✅';
+    saveRecord(elapsed);
+    renderRecords();
+  } else if (finished) {
+    // RESET
+    elapsed = 0;
+    finished = false;
+    card.className = 'stopwatch-card';
+    document.getElementById('swTime').textContent = '0.0초';
+    hint.textContent = '스페이스바 또는 클릭해서 시작!';
+    badge.textContent = '준비 중 ⚡';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+});
+
+// === RECORDS (localStorage) ===
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem('gugudan_records') || '[]'); }
+  catch(e) { return []; }
+}
+function saveRecord(ms) {
+  const records = getRecords();
+  const now = new Date();
+  const date = now.toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\.\s*/g,'-').replace(/-$/,'');
+  const time = now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  records.push({ date, time, ms });
+  localStorage.setItem('gugudan_records', JSON.stringify(records));
+
+  // Check for new best
+  const allBest = Math.min(...records.map(r=>r.ms));
+  if (ms === allBest && records.length > 1) {
+    launchConfetti();
+    document.getElementById('swCard').classList.add('new-record-flash');
+    setTimeout(()=>document.getElementById('swCard').classList.remove('new-record-flash'),600);
+  }
+}
+
+function launchConfetti() {
+  const colors=['#FF6B6B','#FF9F43','#FECA57','#48DBFB','#FF9FF3','#54A0FF','#A29BFE','#1DD1A1'];
+  for(let i=0;i<50;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.left=Math.random()*100+'vw';
+    el.style.top='-20px';
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.width=(8+Math.random()*10)+'px';
+    el.style.height=(8+Math.random()*10)+'px';
+    el.style.animationDelay=Math.random()*0.8+'s';
+    el.style.animationDuration=(1.2+Math.random()*1)+'s';
+    el.style.borderRadius=Math.random()>0.5?'50%':'3px';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),2200);
+  }
+}
+
+function renderRecords() {
+  const records = getRecords();
+  const container = document.getElementById('recordsContent');
+  if (!records.length) {
+    container.innerHTML='<div class="no-records">아직 기록이 없어요! 첫 도전을 해보세요 🎯</div>';
+    return;
+  }
+
+  // Group by date
+  const byDate = {};
+  records.forEach(r => {
+    if (!byDate[r.date]) byDate[r.date] = [];
+    byDate[r.date].push(r);
+  });
+
+  const today = new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\.\s*/g,'-').replace(/-$/,'');
+  const todayRecs = byDate[today] || [];
+  const todayBest = todayRecs.length ? Math.min(...todayRecs.map(r=>r.ms)) : null;
+  const allBest = Math.min(...records.map(r=>r.ms));
+
+  let html = '';
+
+  // Today's best
+  if (todayBest !== null) {
+    html += `<div class="rec-today-best">
+      <div class="rec-best-icon">⭐</div>
+      <div>
+        <div class="rec-best-label">오늘의 최고 기록</div>
+        <div class="rec-best-time">${formatTime(todayBest)}</div>
+      </div>
+      <div class="rec-today-count">오늘 ${todayRecs.length}번 도전</div>
+    </div>`;
+  }
+
+  // All-time best
+  html += `<div class="rec-alltime">
+    <div class="rec-best-icon">👑</div>
+    <div>
+      <div class="rec-best-label">역대 최고 기록</div>
+      <div class="rec-best-time">${formatTime(allBest)}</div>
+    </div>
+    <div class="rec-today-count">총 ${records.length}번 도전</div>
+  </div>`;
+
+  // Daily summary table
+  const sortedDates = Object.keys(byDate).sort().reverse();
+  html += `<div class="rec-list-title">📅 날짜별 최고 기록</div>`;
+  html += `<table class="rec-table">
+    <tr><th>날짜</th><th>최고기록</th><th>도전횟수</th><th>메달</th></tr>`;
+
+  // Find top 3 best times across all dates
+  const dateBests = sortedDates.map(d=>({date:d, best:Math.min(...byDate[d].map(r=>r.ms)), count:byDate[d].length}));
+  const sortedByBest = [...dateBests].sort((a,b)=>a.best-b.best);
+
+  dateBests.forEach(({date,best,count}) => {
+    const rank = sortedByBest.findIndex(r=>r.date===date);
+    const isAllBest = best===allBest;
+    let medal='';
+    if(rank===0) medal='<span class="medal-gold">🥇</span>';
+    else if(rank===1) medal='<span class="medal-silver">🥈</span>';
+    else if(rank===2) medal='<span class="medal-bronze">🥉</span>';
+    const rowClass = isAllBest ? 'rec-best-row' : '';
+    const dateLabel = date===today ? `${date} <span style="font-size:0.65rem;color:#48DBFB;font-weight:800;">오늘</span>` : date;
+    html += `<tr class="${rowClass}"><td>${dateLabel}</td><td>${formatTime(best)}</td><td>${count}회</td><td>${medal}</td></tr>`;
+  });
+  html += `</table>`;
+
+  // Today's individual records if more than 1
+  if (todayRecs.length > 1) {
+    html += `<details style="margin-top:10px;">
+      <summary style="cursor:pointer;font-size:0.75rem;color:#aaa;font-weight:700;letter-spacing:0.05em;list-style:none;padding:4px 0;">
+        ▸ 오늘 상세 기록 보기 (${todayRecs.length}개)
+      </summary>
+      <table class="rec-table" style="margin-top:6px;">
+        <tr><th>#</th><th>시간</th><th>기록</th></tr>`;
+    const sorted=[...todayRecs].sort((a,b)=>a.ms-b.ms);
+    todayRecs.forEach((r,i) => {
+      const isBest=r.ms===todayBest;
+      html+=`<tr class="${isBest?'rec-best-row':''}"><td>${i+1}</td><td>${r.time}</td><td>${formatTime(r.ms)}</td></tr>`;
+    });
+    html+=`</table></details>`;
+  }
+
+  container.innerHTML=html;
+}
+
+// === INIT ===
+buildTables();
+renderRecords();
+</script>
+</body>
+</html>
